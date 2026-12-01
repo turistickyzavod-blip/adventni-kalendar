@@ -1,0 +1,198 @@
+
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Adventní kalendář</title>
+
+  <style>
+    body {
+      margin: 0;
+      background: #fffaf5;
+      font-family: Arial, sans-serif;
+      color: #244b36;
+      text-align: center;
+    }
+
+    h1 {
+      font-family: Georgia, serif;
+      margin-top: 25px;
+    }
+
+    .kalendář {
+      position: relative;
+      width: 95%;
+      max-width: 700px;
+      margin: 20px auto;
+    }
+
+    .kalendář img {
+      width: 100%;
+      display: block;
+    }
+
+    .okénko {
+      position: absolute;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+    }
+
+    .okénko:disabled {
+      cursor: not-allowed;
+      background: rgba(0, 0, 0, 0.15);
+    }
+
+    .okénko:focus-visible {
+      outline: 3px solid #e14a42;
+    }
+
+    dialog {
+      border: 2px solid #9a2929;
+      border-radius: 15px;
+      padding: 25px;
+      max-width: 85%;
+      background: #fffaf5;
+      color: #244b36;
+    }
+
+    dialog::backdrop {
+      background: rgba(0, 0, 0, 0.65);
+    }
+
+    dialog button {
+      background: #24583b;
+      color: white;
+      border: none;
+      border-radius: 20px;
+      padding: 10px 20px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body>
+
+  <h1>Adventní kalendář 🎄</h1>
+  <p>Každý den na tebe čeká nové překvapení!</p>
+
+  <div class="kalendář" id="kalendář">
+    <img
+      src="adventni-kalendar.jpg"
+      alt="Adventní kalendář"
+    >
+  </div>
+
+  <dialog id="okno">
+    <h2 id="nadpis"></h2>
+    <p id="aktivita"></p>
+    <button onclick="document.getElementById('okno').close()">
+      Zavřít
+    </button>
+  </dialog>
+
+  <script>
+    // Datum prvního dne adventního kalendáře
+    const zacatek = new Date(2026, 11, 1);
+
+    // ZDE BUDEŠ POSTUPNĚ DOPLŇOVAT AKTIVITY
+    const aktivity = {
+      1: "Během celého dne vyběhni nebo jinak zdolej 150 schodů. Že jich tolik nemáš nikde v okolí? Klidně stoupej víckrát. A pokud v okolí opravdu žádné nemáš, tak zdolej nejbližší kopec.",
+      2: "Aktivita se připravuje. Zkus to zítra!",
+      3: "Aktivita se připravuje. Zkus to zítra!",
+      4: "Aktivita se připravuje. Zkus to zítra!",
+      5: "Aktivita se připravuje. Zkus to zítra!",
+      6: "Aktivita se připravuje. Zkus to zítra!",
+      7: "Aktivita se připravuje. Zkus to zítra!",
+      8: "Aktivita se připravuje. Zkus to zítra!",
+      9: "Aktivita se připravuje. Zkus to zítra!",
+      10: "Aktivita se připravuje. Zkus to zítra!",
+      11: "Aktivita se připravuje. Zkus to zítra!",
+      12: "Aktivita se připravuje. Zkus to zítra!",
+      13: "Aktivita se připravuje. Zkus to zítra!",
+      14: "Aktivita se připravuje. Zkus to zítra!",
+      15: "Aktivita se připravuje. Zkus to zítra!",
+      16: "Aktivita se připravuje. Zkus to zítra!",
+      17: "Aktivita se připravuje. Zkus to zítra!",
+      18: "Aktivita se připravuje. Zkus to zítra!",
+      19: "Aktivita se připravuje. Zkus to zítra!",
+      20: "Aktivita se připravuje. Zkus to zítra!",
+      21: "Aktivita se připravuje. Zkus to zítra!",
+      22: "Aktivita se připravuje. Zkus to zítra!",
+      23: "Aktivita se připravuje. Zkus to zítra!",
+      24: "Aktivita se připravuje. Zkus to zítra!"
+    };
+
+    // Umístění okének na obrázku
+    // left, top, width, height v procentech
+    // Tato čísla bude potřeba upravit podle tvé ilustrace.
+   const okénka = [
+  // číslo, left, top, width, height (v %)
+  [1, 12.7, 44.8, 19.1, 6.2],
+  [2, 66.5, 18.0, 19.4, 6.2],
+  [3, 12.7, 18.0, 36.1, 6.2],
+  [4, 49.7, 58.2, 16.2, 6.3],
+  [5, 32.9, 38.1, 15.9, 13.0],
+  [6, 12.7, 4.7, 19.1, 6.3],
+  [7, 29.7, 24.7, 29.0, 13.0],
+  [8, 69.6, 51.5, 16.3, 13.0],
+  [9, 12.7, 11.3, 19.1, 6.3],
+  [10, 59.4, 24.7, 26.5, 6.3],
+  [11, 12.7, 51.5, 36.1, 6.3],
+  [12, 49.7, 4.7, 36.2, 6.3],
+  [13, 12.7, 38.1, 19.1, 6.3],
+  [14, 49.7, 51.5, 16.2, 6.3],
+  [15, 49.7, 11.3, 16.2, 13.0],
+  [16, 59.4, 31.5, 26.5, 6.3],
+  [17, 32.9, 58.2, 15.9, 6.3],
+  [18, 32.9, 4.7, 15.9, 19.5],
+  [19, 66.5, 44.8, 19.4, 6.2],
+  [20, 12.7, 58.2, 19.1, 6.3],
+  [21, 12.7, 24.7, 16.3, 13.0],
+  [22, 66.5, 11.3, 19.4, 6.3],
+  [23, 66.5, 38.1, 19.4, 6.3],
+  [24, 49.7, 38.1, 16.2, 13.0]
+];
+
+    const dnes = new Date();
+    dnes.setHours(0, 0, 0, 0);
+
+    const pocetDni = Math.floor(
+      (dnes - zacatek) / (1000 * 60 * 60 * 24)
+    ) + 1;
+
+    const kalendar = document.getElementById("kalendář");
+    const okno = document.getElementById("okno");
+
+    okénka.forEach(([cislo, left, top, width, height]) => {
+      const tlacitko = document.createElement("button");
+
+      tlacitko.className = "okénko";
+      tlacitko.setAttribute("aria-label", "Okénko " + cislo);
+
+      tlacitko.style.left = left + "%";
+      tlacitko.style.top = top + "%";
+      tlacitko.style.width = width + "%";
+      tlacitko.style.height = height + "%";
+
+      if (cislo > pocetDni) {
+        tlacitko.disabled = true;
+      } else {
+        tlacitko.addEventListener("click", () => {
+          document.getElementById("nadpis").textContent =
+            "Okénko " + cislo + " 🎄";
+
+          document.getElementById("aktivita").textContent =
+            aktivity[cislo] || "Aktivita se připravuje.";
+
+          okno.showModal();
+        });
+      }
+
+      kalendar.appendChild(tlacitko);
+    });
+  </script>
+
+</body>
+</html>

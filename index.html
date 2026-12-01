@@ -176,19 +176,15 @@
       tlacitko.style.width = width + "%";
       tlacitko.style.height = height + "%";
 
-      if (cislo > pocetDni) {
-        tlacitko.disabled = true;
-      } else {
-        tlacitko.addEventListener("click", () => {
+      tlacitko.addEventListener("click", () => {
           document.getElementById("nadpis").textContent =
-            "Okénko " + cislo + " 🎄";
+            cislo + ". prosince 🎄";
 
           document.getElementById("aktivita").textContent =
-            aktivity[cislo] || "Aktivita se připravuje.";
+            aktivity[cislo] || "Aktivita se připravuje. Zkus to ve správný den!";
 
           okno.showModal();
         });
-      }
 
       kalendar.appendChild(tlacitko);
     });
